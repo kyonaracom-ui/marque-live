@@ -176,6 +176,7 @@
         ["1", "Rule 1 · Petrol"],
         ["2", "Rule 2 · Electric"],
         ["3", "Rule 3 · Diesel"],
+        ["4", "Rule 4 · All"],
       ];
       const ALLOWED = {
         "Mercedes-Benz": ["AMG GLA 35", "GLC Electric", "GLC", "AMG A45 S", "AMG C 43", "E-Class"],
@@ -187,6 +188,7 @@
         1: "Petrol or petrol hybrid, 2024 or newer, ₹45 L to ₹55 L.",
         2: "Electric, 2021 or newer, still sold, ₹30 L to ₹42 L.",
         3: "Diesel or diesel hybrid, 2021 or newer, ₹30 L to ₹42 L.",
+        4: "Any car from the four brands, any fuel, ₹45 L to ₹55 L.",
       };
       const FUELS = ["All fuels", "Petrol", "Diesel", "Electric"];
       const PETROL_ONLY = new Set(["AMG GLA 35", "AMG A45 S", "AMG C 43", "M340i"]);
@@ -204,11 +206,14 @@
         return "Petrol";
       }
       function passesRule(car, rule) {
+        const price = Number(car.priceLakh) || 0;
+        if (rule === "4") {
+          return ["Mercedes-Benz", "BMW", "Range Rover", "Porsche"].includes(car.brand) && price >= 45 && price <= 55;
+        }
         const models = ALLOWED[car.brand] || [];
         if (!models.includes(car.model)) return false;
         const fuel = fuelOf(car);
         const year = Number(car.year) || 0;
-        const price = Number(car.priceLakh) || 0;
         if (rule === "1") return fuel === "Petrol" && year >= 2024 && price >= 45 && price <= 55;
         if (rule === "2") return fuel === "Electric" && year >= 2021 && price >= 30 && price <= 42;
         if (rule === "3") return fuel === "Diesel" && year >= 2021 && price >= 30 && price <= 42;
@@ -291,12 +296,13 @@
         ).join("");
 
         const onRules = state.brand === "My rules";
-        const ruleCounts = { 1: 0, 2: 0, 3: 0 };
+        const ruleCounts = { 1: 0, 2: 0, 3: 0, 4: 0 };
         if (onRules) {
           for (const car of state.cars) {
             if (passesRule(car, "1")) ruleCounts[1] += 1;
             if (passesRule(car, "2")) ruleCounts[2] += 1;
             if (passesRule(car, "3")) ruleCounts[3] += 1;
+            if (passesRule(car, "4")) ruleCounts[4] += 1;
           }
           document.getElementById("rules").innerHTML = RULES.map(
             ([id, label]) => `<button class="chip${state.rule === id ? " on" : ""}" data-rule="${id}">${label} ${ruleCounts[id] || 0}</button>`,
