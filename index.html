@@ -222,7 +222,9 @@
 
         const live = state.status?.running;
         document.getElementById("live").textContent = live ? "Updating on its own" : "Latest list";
-        document.getElementById("status").textContent = state.status?.message || "Waiting for the first cars.";
+        document.getElementById("status").textContent =
+          (state.status?.message || "Waiting for the first cars.") +
+          (state.status?.updatedAt ? ` · ${state.status.updatedAt.slice(11, 16)} UTC` : "");
 
         document.getElementById("list").innerHTML = rows.length
           ? `<ul class="grid" style="list-style:none;padding:0;margin:0">${rows
@@ -289,24 +291,40 @@
 
       async function pull() {
         const stamp = Date.now();
+        let sha = "main";
+        try {
+          const meta = await fetch(
+            `https://api.github.com/repos/kyonaracom-ui/marque-live/commits/main?t=${stamp}`,
+            { cache: "no-store", headers: { accept: "application/vnd.github+json" } },
+          );
+          if (meta.ok) {
+            const commit = await meta.json();
+            if (commit.sha) sha = commit.sha;
+          }
+        } catch {
+          /* fall back to the branch tip */
+        }
         try {
           const [listRes, statusRes] = await Promise.all([
-            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/main/listings.json?t=${stamp}`, { cache: "no-store" }),
-            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/main/scrape-status.json?t=${stamp}`, { cache: "no-store" }),
+            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/${sha}/listings.json`, { cache: "no-store" }),
+            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/${sha}/scrape-status.json`, { cache: "no-store" }),
           ]);
-          if (!listRes.ok) return;
+          if (!listRes.ok) {
+            document.getElementById("status").textContent = "Refresh failed. Trying again.";
+            return;
+          }
           const list = await listRes.json();
           state.cars = Array.isArray(list.cars) ? list.cars : [];
           if (statusRes.ok) state.status = await statusRes.json();
           render();
         } catch {
-          /* keep the last list */
+          document.getElementById("status").textContent = "Refresh failed. Trying again.";
         }
       }
 
       render();
       pull();
-      setInterval(pull, 20000);
+      setInterval(pull, 60000);
     </script>
   </body>
 </html>
