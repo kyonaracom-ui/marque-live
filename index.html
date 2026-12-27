@@ -1,0 +1,312 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>Marque</title>
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,520&family=Outfit:wght@400;500;600&display=swap"
+      rel="stylesheet"
+    />
+    <style>
+      :root {
+        --ink: #14120e;
+        --paper: #f3efe6;
+        --card: #fffdf8;
+        --line: #e3dccf;
+        --muted: #6f675c;
+        --brass: #8a6433;
+        --brass-soft: #f3e7d4;
+        --good: #1d6b45;
+      }
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        background: var(--paper);
+        color: var(--ink);
+        font-family: Outfit, system-ui, sans-serif;
+        line-height: 1.5;
+      }
+      header { background: var(--card); border-bottom: 1px solid var(--line); }
+      .wrap { max-width: 72rem; margin: 0 auto; padding: 1.25rem 1rem 2.5rem; }
+      .top { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 1rem; align-items: end; }
+      .kicker { margin: 0; color: var(--brass); font-size: 0.875rem; font-weight: 500; letter-spacing: 0.04em; }
+      h1 { font-family: Fraunces, Georgia, serif; font-size: 2.5rem; line-height: 1; margin: 0.15rem 0 0; font-weight: 520; }
+      .lede { max-width: 38rem; color: var(--muted); font-size: 0.925rem; }
+      .pill { max-width: 22rem; border: 1px solid var(--line); background: var(--paper); border-radius: 1rem; padding: 0.75rem 1rem; }
+      .pill strong { display: block; font-size: 0.925rem; }
+      .pill p { margin: 0.25rem 0 0; color: var(--muted); font-size: 0.875rem; }
+      .layout { display: grid; gap: 1.25rem; margin-top: 1.5rem; }
+      @media (min-width: 960px) { .layout { grid-template-columns: 220px 1fr; } }
+      nav { display: flex; gap: 0.5rem; overflow-x: auto; }
+      @media (min-width: 960px) { nav { flex-direction: column; } }
+      button, .brand {
+        font: inherit; cursor: pointer;
+      }
+      .brand, .chip {
+        border: 1px solid var(--line); background: var(--card); color: var(--ink);
+        border-radius: 1rem; min-height: 2.75rem;
+      }
+      .brand { display: flex; justify-content: space-between; gap: 0.75rem; align-items: center; padding: 0.7rem 1rem; text-align: left; flex: 0 0 auto; }
+      .brand.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+      .brand span.count { color: var(--muted); }
+      .brand.on span.count { color: var(--brass-soft); }
+      .controls { display: grid; gap: 0.75rem; }
+      @media (min-width: 800px) { .sliders { display: grid; grid-template-columns: 1.4fr 1fr 0.8fr; gap: 0.75rem; } }
+      .box { background: var(--card); border: 1px solid var(--line); border-radius: 1rem; padding: 0.75rem 1rem; }
+      .row { display: flex; justify-content: space-between; gap: 0.75rem; font-size: 0.875rem; }
+      .row b { font-weight: 500; }
+      .row em { color: var(--brass); font-style: normal; }
+      .scale { display: flex; justify-content: space-between; color: var(--muted); font-size: 0.75rem; }
+      input[type="range"].single { width: 100%; margin: 0.8rem 0 0.2rem; accent-color: var(--brass); height: 1.6rem; }
+      .track { position: relative; height: 2rem; margin-top: 0.35rem; }
+      .track i, .track b { position: absolute; top: 50%; height: 4px; transform: translateY(-50%); border-radius: 99px; }
+      .track i { left: 0; right: 0; background: var(--line); }
+      .track b { background: var(--brass); }
+      .dual {
+        position: absolute; inset: 0; width: 100%; height: 2rem; margin: 0;
+        appearance: none; background: transparent; pointer-events: none;
+      }
+      .dual::-webkit-slider-runnable-track { background: transparent; height: 2rem; }
+      .dual::-moz-range-track { background: transparent; height: 2rem; border: 0; }
+      .dual::-webkit-slider-thumb {
+        appearance: none; pointer-events: auto; height: 22px; width: 22px; border-radius: 99px;
+        border: 2px solid var(--card); background: var(--brass); cursor: grab;
+      }
+      .dual::-moz-range-thumb {
+        pointer-events: auto; height: 22px; width: 22px; border: 0; border-radius: 99px; background: var(--brass); cursor: grab;
+      }
+      .chips { display: flex; flex-wrap: wrap; gap: 0.5rem; }
+      .chip { border-radius: 99px; padding: 0.45rem 0.9rem; color: var(--muted); }
+      .chip.on { background: var(--brass-soft); color: var(--ink); border-color: var(--brass); }
+      .chip.solid.on { background: var(--ink); color: var(--paper); border-color: var(--ink); }
+      .meta { color: var(--muted); font-size: 0.875rem; }
+      .grid { display: grid; gap: 1rem; margin-top: 1rem; }
+      @media (min-width: 700px) { .grid { grid-template-columns: 1fr 1fr; } }
+      article { background: var(--card); border: 1px solid var(--line); border-radius: 1.25rem; overflow: hidden; display: flex; flex-direction: column; }
+      article img { width: 100%; height: 10rem; object-fit: cover; background: var(--paper); }
+      article .pad { padding: 1rem; display: flex; flex-direction: column; gap: 0.7rem; flex: 1; }
+      article h2 { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; line-height: 1.15; margin: 0; font-weight: 520; }
+      .head { display: flex; justify-content: space-between; gap: 0.75rem; }
+      .price { font-weight: 600; white-space: nowrap; }
+      .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.75rem; font-size: 0.875rem; margin: 0; padding: 0; list-style: none; }
+      .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
+      .tag { background: var(--paper); border-radius: 99px; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
+      a.open { color: var(--brass); font-weight: 500; font-size: 0.925rem; text-decoration: none; }
+      .best { color: var(--good); font-size: 0.75rem; font-weight: 500; letter-spacing: 0.03em; margin: 0; }
+      .empty { border: 1px dashed var(--line); background: var(--card); border-radius: 1.25rem; padding: 1.5rem; }
+    </style>
+  </head>
+  <body>
+    <header>
+      <div class="wrap top">
+        <div>
+          <p class="kicker">Used, 2020 or newer</p>
+          <h1>Marque</h1>
+          <p class="lede">Drag price between ₹0 and ₹40 lakh. This page adds cars by itself. No refresh.</p>
+        </div>
+        <div class="pill">
+          <strong id="live">Looking for cars</strong>
+          <p id="status">Opening the list.</p>
+        </div>
+      </div>
+    </header>
+    <main class="wrap">
+      <div class="layout">
+        <nav id="brands" aria-label="Brands"></nav>
+        <section>
+          <div class="controls">
+            <div class="sliders">
+              <div class="box">
+                <div class="row"><b>Price</b><em id="priceLabel">₹0 L – ₹40 L</em></div>
+                <div class="track">
+                  <i></i>
+                  <b id="priceBar"></b>
+                  <input class="dual" id="minPrice" type="range" min="0" max="40" step="1" value="0" aria-label="Lowest price" />
+                  <input class="dual" id="maxPrice" type="range" min="0" max="40" step="1" value="40" aria-label="Highest price" />
+                </div>
+                <div class="scale"><span>₹0 L</span><span>₹40 L</span></div>
+              </div>
+              <div class="box">
+                <div class="row"><b>Kilometres</b><em id="kmLabel">up to 40,000 km</em></div>
+                <input class="single" id="maxKm" type="range" min="5000" max="40000" step="1000" value="40000" aria-label="Highest kilometres" />
+              </div>
+              <div class="box">
+                <div class="row"><b>Year</b><em id="yearLabel">from 2020</em></div>
+                <input class="single" id="minYear" type="range" min="2020" max="2026" step="1" value="2020" aria-label="Oldest year" />
+              </div>
+            </div>
+            <div class="chips" id="sorts"></div>
+            <div class="chips" id="filters"></div>
+          </div>
+          <p class="meta" id="count"></p>
+          <div id="list"></div>
+        </section>
+      </div>
+    </main>
+    <script>
+      const BRANDS = ["Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
+      const SORTS = [
+        ["best", "Best match"],
+        ["km", "Kilometres"],
+        ["year", "Year"],
+      ];
+      const state = {
+        cars: [],
+        status: null,
+        brand: "Mercedes-Benz",
+        sort: "best",
+        minPrice: 0,
+        maxPrice: 40,
+        maxKm: 40000,
+        minYear: 2020,
+        awd: false,
+        model: "All",
+      };
+
+      const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })} L`;
+      const kmText = (n) => `${Number(n).toLocaleString("en-IN")} km`;
+      const fits = (car) =>
+        car.priceLakh >= state.minPrice &&
+        car.priceLakh <= state.maxPrice &&
+        car.priceLakh <= 40 &&
+        car.km <= state.maxKm &&
+        car.year >= state.minYear;
+
+      function paintPrice() {
+        const left = (state.minPrice / 40) * 100;
+        const right = (state.maxPrice / 40) * 100;
+        document.getElementById("priceBar").style.left = left + "%";
+        document.getElementById("priceBar").style.right = 100 - right + "%";
+        document.getElementById("priceLabel").textContent = `${money(state.minPrice)} – ${money(state.maxPrice)}`;
+        document.getElementById("minPrice").value = state.minPrice;
+        document.getElementById("maxPrice").value = state.maxPrice;
+      }
+
+      function render() {
+        const counts = {};
+        for (const name of BRANDS) counts[name] = state.cars.filter((c) => c.brand === name && fits(c) && (!state.awd || c.awd)).length;
+        document.getElementById("brands").innerHTML = BRANDS.map(
+          (name) =>
+            `<button class="brand${name === state.brand ? " on" : ""}" data-brand="${name}"><span>${name}</span><span class="count">${counts[name] || 0}</span></button>`,
+        ).join("");
+
+        document.getElementById("sorts").innerHTML = SORTS.map(
+          ([id, label]) => `<button class="chip${state.sort === id ? " on" : ""}" data-sort="${id}">${label}</button>`,
+        ).join("");
+
+        const models = ["All", ...new Set(state.cars.filter((c) => c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
+          a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b),
+        );
+        if (!models.includes(state.model)) state.model = "All";
+        document.getElementById("filters").innerHTML =
+          `<button class="chip solid${state.awd ? " on" : ""}" data-awd="1">All-wheel drive</button>` +
+          models
+            .map((name) => `<button class="chip solid${state.model === name ? " on" : ""}" data-model="${name}">${name}</button>`)
+            .join("");
+
+        const rows = state.cars
+          .filter((car) => car.brand === state.brand && (state.model === "All" || car.model === state.model) && fits(car) && (!state.awd || car.awd))
+          .sort((a, b) => {
+            if (state.sort === "km") return a.km - b.km;
+            if (state.sort === "year") return b.year - a.year || a.km - b.km;
+            return b.score - a.score;
+          });
+
+        document.getElementById("count").textContent = `${rows.length} ${state.brand} ${rows.length === 1 ? "car" : "cars"} between ${money(state.minPrice)} and ${money(state.maxPrice)}.`;
+        document.getElementById("kmLabel").textContent = `up to ${kmText(state.maxKm)}`;
+        document.getElementById("yearLabel").textContent = `from ${state.minYear}`;
+        paintPrice();
+
+        const live = state.status?.running;
+        document.getElementById("live").textContent = live ? "Updating on its own" : "Latest list";
+        document.getElementById("status").textContent = state.status?.message || "Waiting for the first cars.";
+
+        document.getElementById("list").innerHTML = rows.length
+          ? `<ul class="grid" style="list-style:none;padding:0;margin:0">${rows
+              .map(
+                (car, index) => `<li><article>
+              ${car.image ? `<img src="${car.image}" alt="">` : ""}
+              <div class="pad">
+                <div class="head">
+                  <div>
+                    ${state.sort === "best" && index === 0 ? `<p class="best">Strongest on this tab</p>` : ""}
+                    <h2>${car.model}</h2>
+                    <div class="meta">${car.variant || ""}</div>
+                  </div>
+                  <div class="price">${money(car.priceLakh)}</div>
+                </div>
+                <ul class="facts">
+                  <li>${car.year}</li><li>${kmText(car.km)}</li>
+                  <li>${car.city || "India"}</li><li>${car.fuel || car.transmission || "—"}</li>
+                </ul>
+                <div class="tags">
+                  <span class="tag">Inside ₹40 L</span>
+                  ${car.awd ? `<span class="tag">AWD</span>` : ""}
+                  <span class="tag">${car.source || ""}</span>
+                </div>
+                <a class="open" href="${car.url}" target="_blank" rel="noreferrer">Open listing</a>
+              </div>
+            </article></li>`,
+              )
+              .join("")}</ul>`
+          : `<div class="empty"><h2>Nothing in this range</h2><p class="meta">Drag the handles wider, or wait. New cars appear here on their own.</p></div>`;
+      }
+
+      document.body.addEventListener("click", (event) => {
+        const brand = event.target.closest("[data-brand]");
+        const sort = event.target.closest("[data-sort]");
+        const model = event.target.closest("[data-model]");
+        const awd = event.target.closest("[data-awd]");
+        if (brand) {
+          state.brand = brand.dataset.brand;
+          state.model = "All";
+        } else if (sort) state.sort = sort.dataset.sort;
+        else if (model) state.model = model.dataset.model;
+        else if (awd) state.awd = !state.awd;
+        else return;
+        render();
+      });
+
+      document.getElementById("minPrice").addEventListener("input", (event) => {
+        state.minPrice = Math.min(Number(event.target.value), state.maxPrice);
+        render();
+      });
+      document.getElementById("maxPrice").addEventListener("input", (event) => {
+        state.maxPrice = Math.max(Number(event.target.value), state.minPrice);
+        render();
+      });
+      document.getElementById("maxKm").addEventListener("input", (event) => {
+        state.maxKm = Number(event.target.value);
+        render();
+      });
+      document.getElementById("minYear").addEventListener("input", (event) => {
+        state.minYear = Number(event.target.value);
+        render();
+      });
+
+      async function pull() {
+        const stamp = Date.now();
+        try {
+          const [listRes, statusRes] = await Promise.all([
+            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/main/listings.json?t=${stamp}`, { cache: "no-store" }),
+            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/main/scrape-status.json?t=${stamp}`, { cache: "no-store" }),
+          ]);
+          if (!listRes.ok) return;
+          const list = await listRes.json();
+          state.cars = Array.isArray(list.cars) ? list.cars : [];
+          if (statusRes.ok) state.status = await statusRes.json();
+          render();
+        } catch {
+          /* keep the last list */
+        }
+      }
+
+      render();
+      pull();
+      setInterval(pull, 20000);
+    </script>
+  </body>
+</html>
