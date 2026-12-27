@@ -105,7 +105,7 @@
         <div>
           <p class="kicker">Used, 2020 or newer</p>
           <h1>Marque</h1>
-          <p class="lede">Drag price between ₹0 and ₹40 lakh. This page adds cars by itself. No refresh.</p>
+          <p class="lede">Every car found is shown. Drag the price handles to narrow it. No refresh.</p>
         </div>
         <div class="pill">
           <strong id="live">Looking for cars</strong>
@@ -120,14 +120,14 @@
           <div class="controls">
             <div class="sliders">
               <div class="box">
-                <div class="row"><b>Price</b><em id="priceLabel">₹0 L – ₹40 L</em></div>
+                <div class="row"><b>Price</b><em id="priceLabel">₹0 L – ₹300 L</em></div>
                 <div class="track">
                   <i></i>
                   <b id="priceBar"></b>
-                  <input class="dual" id="minPrice" type="range" min="0" max="40" step="1" value="0" aria-label="Lowest price" />
-                  <input class="dual" id="maxPrice" type="range" min="0" max="40" step="1" value="40" aria-label="Highest price" />
+                  <input class="dual" id="minPrice" type="range" min="0" max="300" step="1" value="0" aria-label="Lowest price" />
+                  <input class="dual" id="maxPrice" type="range" min="0" max="300" step="1" value="300" aria-label="Highest price" />
                 </div>
-                <div class="scale"><span>₹0 L</span><span>₹40 L</span></div>
+                <div class="scale"><span>₹0 L</span><span>₹300 L</span></div>
               </div>
               <div class="box">
                 <div class="row"><b>Kilometres</b><em id="kmLabel">up to 40,000 km</em></div>
@@ -161,7 +161,7 @@
         brand: "Mercedes-Benz",
         sort: "best",
         minPrice: 0,
-        maxPrice: 40,
+        maxPrice: 300,
         maxKm: 40000,
         minYear: 2020,
         awd: false,
@@ -173,13 +173,12 @@
       const fits = (car) =>
         car.priceLakh >= state.minPrice &&
         car.priceLakh <= state.maxPrice &&
-        car.priceLakh <= 40 &&
         car.km <= state.maxKm &&
         car.year >= state.minYear;
 
       function paintPrice() {
-        const left = (state.minPrice / 40) * 100;
-        const right = (state.maxPrice / 40) * 100;
+        const left = (state.minPrice / 300) * 100;
+        const right = (state.maxPrice / 300) * 100;
         document.getElementById("priceBar").style.left = left + "%";
         document.getElementById("priceBar").style.right = 100 - right + "%";
         document.getElementById("priceLabel").textContent = `${money(state.minPrice)} – ${money(state.maxPrice)}`;
@@ -249,7 +248,7 @@
                   <li>${car.city || "India"}</li><li>${car.fuel || car.transmission || "—"}</li>
                 </ul>
                 <div class="tags">
-                  <span class="tag">Inside ₹40 L</span>
+                  <span class="tag">${car.priceLakh <= 40 ? "Inside ₹40 L" : "Above ₹40 L"}</span>
                   ${car.awd ? `<span class="tag">AWD</span>` : ""}
                   <span class="tag">${car.source || ""}</span>
                 </div>
