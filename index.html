@@ -148,7 +148,7 @@
       </div>
     </main>
     <script>
-      const BRANDS = ["Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
+      const BRANDS = ["All cars", "Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
       const SORTS = [
         ["best", "Best match"],
         ["price-high", "Price: high to low"],
@@ -159,17 +159,17 @@
       const state = {
         cars: [],
         status: null,
-        brand: "Mercedes-Benz",
+        brand: "All cars",
         sort: "best",
         minPrice: 0,
         maxPrice: 300,
         maxKm: 40000,
         minYear: 2020,
         awd: false,
-        fuel: "All",
+        fuel: "All fuels",
         model: "All",
       };
-      const FUELS = ["All", "Petrol", "Diesel", "Electric"];
+      const FUELS = ["All fuels", "Petrol", "Diesel", "Electric"];
       const PETROL_ONLY = new Set(["AMG GLA 35", "AMG A45 S", "AMG C 43", "M340i"]);
 
       const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })} L`;
@@ -189,7 +189,7 @@
         car.priceLakh <= state.maxPrice &&
         car.km <= state.maxKm &&
         car.year >= state.minYear &&
-        (state.fuel === "All" || fuelOf(car) === state.fuel);
+        (state.fuel === "All fuels" || fuelOf(car) === state.fuel);
 
       function paintPrice() {
         const left = (state.minPrice / 300) * 100;
@@ -203,7 +203,9 @@
 
       function render() {
         const counts = {};
-        for (const name of BRANDS) counts[name] = state.cars.filter((c) => c.brand === name && fits(c) && (!state.awd || c.awd)).length;
+        for (const name of BRANDS) {
+          counts[name] = state.cars.filter((c) => (name === "All cars" || c.brand === name) && fits(c) && (!state.awd || c.awd)).length;
+        }
         document.getElementById("brands").innerHTML = BRANDS.map(
           (name) =>
             `<button class="brand${name === state.brand ? " on" : ""}" data-brand="${name}"><span>${name}</span><span class="count">${counts[name] || 0}</span></button>`,
@@ -213,20 +215,20 @@
           ([id, label]) => `<button class="chip${state.sort === id ? " on" : ""}" data-sort="${id}">${label}</button>`,
         ).join("");
 
-        const fuelCounts = { All: 0, Petrol: 0, Diesel: 0, Electric: 0 };
+        const fuelCounts = { "All fuels": 0, Petrol: 0, Diesel: 0, Electric: 0 };
         for (const car of state.cars) {
-          if (car.brand !== state.brand) continue;
+          if (state.brand !== "All cars" && car.brand !== state.brand) continue;
           if (car.priceLakh < state.minPrice || car.priceLakh > state.maxPrice || car.km > state.maxKm || car.year < state.minYear) continue;
           if (state.awd && !car.awd) continue;
           if (state.model !== "All" && car.model !== state.model) continue;
-          fuelCounts.All += 1;
+          fuelCounts["All fuels"] += 1;
           fuelCounts[fuelOf(car)] += 1;
         }
         document.getElementById("fuels").innerHTML = FUELS.map(
           (name) => `<button class="chip${state.fuel === name ? " on" : ""}" data-fuel="${name}">${name} ${fuelCounts[name] || 0}</button>`,
         ).join("");
 
-        const models = ["All", ...new Set(state.cars.filter((c) => c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
+        const models = ["All", ...new Set(state.cars.filter((c) => state.brand === "All cars" || c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
           a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b),
         );
         if (!models.includes(state.model)) state.model = "All";
@@ -237,7 +239,7 @@
             .join("");
 
         const rows = state.cars
-          .filter((car) => car.brand === state.brand && (state.model === "All" || car.model === state.model) && fits(car) && (!state.awd || car.awd))
+          .filter((car) => (state.brand === "All cars" || car.brand === state.brand) && (state.model === "All" || car.model === state.model) && fits(car) && (!state.awd || car.awd))
           .sort((a, b) => {
             if (state.sort === "price-high") return b.priceLakh - a.priceLakh;
             if (state.sort === "km-high") return b.km - a.km;
@@ -246,7 +248,7 @@
             return b.score - a.score;
           });
 
-        document.getElementById("count").textContent = `${rows.length} ${state.brand} ${rows.length === 1 ? "car" : "cars"} between ${money(state.minPrice)} and ${money(state.maxPrice)}.`;
+        document.getElementById("count").textContent = `${rows.length} ${state.brand === "All cars" ? "" : state.brand + " "}${rows.length === 1 ? "car" : "cars"} between ${money(state.minPrice)} and ${money(state.maxPrice)}.`;
         document.getElementById("kmLabel").textContent = `up to ${kmText(state.maxKm)}`;
         document.getElementById("yearLabel").textContent = `from ${state.minYear}`;
         paintPrice();
