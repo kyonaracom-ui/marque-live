@@ -139,6 +139,7 @@
               </div>
             </div>
             <div class="chips" id="sorts"></div>
+            <div class="chips" id="fuels"></div>
             <div class="chips" id="filters"></div>
           </div>
           <p class="meta" id="count"></p>
@@ -165,16 +166,30 @@
         maxKm: 40000,
         minYear: 2020,
         awd: false,
+        fuel: "All",
         model: "All",
       };
+      const FUELS = ["All", "Petrol", "Diesel", "Electric"];
+      const PETROL_ONLY = new Set(["AMG GLA 35", "AMG A45 S", "AMG C 43", "M340i"]);
 
       const money = (n) => `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 0 })} L`;
       const kmText = (n) => `${Number(n).toLocaleString("en-IN")} km`;
+      function fuelOf(car) {
+        const text = `${car.model || ""} ${car.variant || ""} ${car.title || ""} ${car.fuel || ""}`
+          .toLowerCase()
+          .replace(/&#x2b;/g, "+");
+        if (/\belectric\b|\bi5\b/.test(text) && !/mild|diesel|petrol/.test(text)) return "Electric";
+        if (PETROL_ONLY.has(car.model)) return "Petrol";
+        if (car.model === "Macan" && !/electric/.test(text)) return "Petrol";
+        if (/diesel|220d|300d|350d|320d|320ld|530d|520d|xdrive20d|xdrive30d|\bd200\b|\bd180\b|\bd300\b/.test(text)) return "Diesel";
+        return "Petrol";
+      }
       const fits = (car) =>
         car.priceLakh >= state.minPrice &&
         car.priceLakh <= state.maxPrice &&
         car.km <= state.maxKm &&
-        car.year >= state.minYear;
+        car.year >= state.minYear &&
+        (state.fuel === "All" || fuelOf(car) === state.fuel);
 
       function paintPrice() {
         const left = (state.minPrice / 300) * 100;
@@ -196,6 +211,19 @@
 
         document.getElementById("sorts").innerHTML = SORTS.map(
           ([id, label]) => `<button class="chip${state.sort === id ? " on" : ""}" data-sort="${id}">${label}</button>`,
+        ).join("");
+
+        const fuelCounts = { All: 0, Petrol: 0, Diesel: 0, Electric: 0 };
+        for (const car of state.cars) {
+          if (car.brand !== state.brand) continue;
+          if (car.priceLakh < state.minPrice || car.priceLakh > state.maxPrice || car.km > state.maxKm || car.year < state.minYear) continue;
+          if (state.awd && !car.awd) continue;
+          if (state.model !== "All" && car.model !== state.model) continue;
+          fuelCounts.All += 1;
+          fuelCounts[fuelOf(car)] += 1;
+        }
+        document.getElementById("fuels").innerHTML = FUELS.map(
+          (name) => `<button class="chip${state.fuel === name ? " on" : ""}" data-fuel="${name}">${name} ${fuelCounts[name] || 0}</button>`,
         ).join("");
 
         const models = ["All", ...new Set(state.cars.filter((c) => c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
@@ -245,7 +273,7 @@
                 </div>
                 <ul class="facts">
                   <li>${car.year}</li><li>${kmText(car.km)}</li>
-                  <li>${car.city || "India"}</li><li>${car.fuel || car.transmission || "—"}</li>
+                  <li>${car.city || "India"}</li><li>${fuelOf(car)}</li>
                 </ul>
                 <div class="tags">
                   <span class="tag">${car.priceLakh <= 40 ? "Inside ₹40 L" : "Above ₹40 L"}</span>
@@ -265,12 +293,14 @@
         const sort = event.target.closest("[data-sort]");
         const model = event.target.closest("[data-model]");
         const awd = event.target.closest("[data-awd]");
+        const fuel = event.target.closest("[data-fuel]");
         if (brand) {
           state.brand = brand.dataset.brand;
           state.model = "All";
         } else if (sort) state.sort = sort.dataset.sort;
         else if (model) state.model = model.dataset.model;
         else if (awd) state.awd = !state.awd;
+        else if (fuel) state.fuel = fuel.dataset.fuel;
         else return;
         render();
       });
