@@ -150,7 +150,9 @@
       const BRANDS = ["Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
       const SORTS = [
         ["best", "Best match"],
-        ["km", "Kilometres"],
+        ["price-high", "Price: high to low"],
+        ["km-high", "Km: high to low"],
+        ["km", "Km: low to high"],
         ["year", "Year"],
       ];
       const state = {
@@ -210,6 +212,8 @@
         const rows = state.cars
           .filter((car) => car.brand === state.brand && (state.model === "All" || car.model === state.model) && fits(car) && (!state.awd || car.awd))
           .sort((a, b) => {
+            if (state.sort === "price-high") return b.priceLakh - a.priceLakh;
+            if (state.sort === "km-high") return b.km - a.km;
             if (state.sort === "km") return a.km - b.km;
             if (state.sort === "year") return b.year - a.year || a.km - b.km;
             return b.score - a.score;
