@@ -91,6 +91,7 @@
       article h2 { font-family: Fraunces, Georgia, serif; font-size: 1.5rem; line-height: 1.15; margin: 0; font-weight: 520; }
       .head { display: flex; justify-content: space-between; gap: 0.75rem; }
       .price { font-weight: 600; white-space: nowrap; }
+      .newprice { display: block; margin-top: 4px; font-size: 12px; font-weight: 500; line-height: 1.3; text-align: right; white-space: normal; color: #8a5a2b; }
       .facts { display: grid; grid-template-columns: 1fr 1fr; gap: 0.35rem 0.75rem; font-size: 0.875rem; margin: 0; padding: 0; list-style: none; }
       .tags { display: flex; flex-wrap: wrap; gap: 0.35rem; align-items: center; }
       .tag { background: var(--paper); border-radius: 99px; padding: 0.15rem 0.5rem; font-size: 0.75rem; }
@@ -213,6 +214,50 @@
         if (rule === "3") return fuel === "Diesel" && year >= 2021 && price >= 30 && price <= 42;
         return false;
       }
+      function upOnRoad(car) {
+        const text = `${car.model || ""} ${car.variant || ""} ${car.title || ""}`.toLowerCase();
+        const model = String(car.model || "").toLowerCase();
+        let ex = null;
+        let electric = false;
+        if (model.includes("glc")) {
+          if (/electric/.test(text)) { ex = 78.5; electric = true; }
+          else if (/220|diesel/.test(text)) ex = 78;
+          else ex = 77;
+        } else if (/a[\s-]?45/.test(text)) ex = 80;
+        else if (/c[\s-]?43/.test(text)) ex = 100;
+        else if (model.includes("gla")) ex = 58.5;
+        else if (model.includes("e-class")) {
+          if (/450/.test(text)) ex = 96.5;
+          else if (/220|diesel/.test(text)) ex = 84;
+          else ex = 82;
+        } else if (model.includes("macan")) {
+          if (/electric/.test(text)) {
+            electric = true;
+            ex = /turbo/.test(text) ? 173 : /4s/.test(text) ? 158 : 122;
+          } else ex = 89.65;
+        } else if (model.includes("defender")) {
+          if (/octa/.test(text)) ex = 259;
+          else if (/3\.0|d300|diesel/.test(text)) ex = 122;
+          else ex = 97;
+        } else if (model.includes("velar")) ex = /dynamic se/.test(text) ? 79.9 : 87.5;
+        else if (model.includes("evoque")) ex = 64.9;
+        else if (model.includes("i5")) { ex = 79.6; electric = true; }
+        else if (model.includes("m340")) ex = 77.8;
+        else if (model.includes("x5")) {
+          if (/m sport pro/.test(text) && /diesel|30d/.test(text)) ex = 115;
+          else if (/m sport pro/.test(text)) ex = 113;
+          else if (/diesel|30d/.test(text)) ex = 102;
+          else ex = 96.9;
+        } else if (model.includes("x3")) ex = /m sport pro|xdrive30|30 xdrive/.test(text) ? 78.2 : 69.9;
+        else if (model.includes("5 series")) ex = 77;
+        else if (model.includes("3 series")) ex = /320|diesel/.test(text) ? 65.2 : 63.7;
+        if (ex == null) return null;
+        return Math.round(ex * (electric ? 1.055 : 1.165) * 10) / 10;
+      }
+      function rupee(n) {
+        if (n >= 100) return `₹${(n / 100).toLocaleString("en-IN", { maximumFractionDigits: 2 })} Cr`;
+        return `₹${Number(n).toLocaleString("en-IN", { maximumFractionDigits: 1 })} L`;
+      }
       const fits = (car) =>
         car.priceLakh >= state.minPrice &&
         car.priceLakh <= state.maxPrice &&
@@ -326,7 +371,7 @@
                     <h2>${car.model}</h2>
                     <div class="meta">${car.variant || ""}</div>
                   </div>
-                  <div class="price">${money(car.priceLakh)}</div>
+                  <div class="price">${money(car.priceLakh)}${upOnRoad(car) ? `<span class="newprice">New on-road, Lucknow ${rupee(upOnRoad(car))}</span>` : ""}</div>
                 </div>
                 <ul class="facts">
                   <li>${car.year}</li><li>${kmText(car.km)}</li>
