@@ -139,6 +139,7 @@
               </div>
             </div>
             <div class="chips" id="sorts"></div>
+            <div class="chips" id="rules"></div>
             <div class="chips" id="fuels"></div>
             <div class="chips" id="filters"></div>
           </div>
@@ -148,7 +149,7 @@
       </div>
     </main>
     <script>
-      const BRANDS = ["All cars", "Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
+      const BRANDS = ["My rules", "All cars", "Mercedes-Benz", "BMW", "Range Rover", "Porsche"];
       const SORTS = [
         ["best", "Best match"],
         ["price-high", "Price: high to low"],
@@ -167,7 +168,24 @@
         minYear: 2020,
         awd: false,
         fuel: "All fuels",
+        rule: "1",
         model: "All",
+      };
+      const RULES = [
+        ["1", "Rule 1 · Petrol"],
+        ["2", "Rule 2 · Electric"],
+        ["3", "Rule 3 · Diesel"],
+      ];
+      const ALLOWED = {
+        "Mercedes-Benz": ["AMG GLA 35", "GLC Electric", "GLC", "AMG A45 S", "AMG C 43", "E-Class"],
+        BMW: ["3 Series", "X3", "i5 LWB", "5 Series LWB", "M340i", "X5"],
+        "Range Rover": ["Range Rover Evoque", "Range Rover Velar", "Defender"],
+        Porsche: ["Macan", "Macan Electric"],
+      };
+      const RULE_TEXT = {
+        1: "Petrol or petrol hybrid, 2024 or newer, ₹45 L to ₹55 L.",
+        2: "Electric, 2021 or newer, still sold, ₹30 L to ₹42 L.",
+        3: "Diesel or diesel hybrid, 2021 or newer, ₹30 L to ₹42 L.",
       };
       const FUELS = ["All fuels", "Petrol", "Diesel", "Electric"];
       const PETROL_ONLY = new Set(["AMG GLA 35", "AMG A45 S", "AMG C 43", "M340i"]);
@@ -183,6 +201,17 @@
         if (car.model === "Macan" && !/electric/.test(text)) return "Petrol";
         if (/diesel|220d|300d|350d|320d|320ld|530d|520d|xdrive20d|xdrive30d|\bd200\b|\bd180\b|\bd300\b/.test(text)) return "Diesel";
         return "Petrol";
+      }
+      function passesRule(car, rule) {
+        const models = ALLOWED[car.brand] || [];
+        if (!models.includes(car.model)) return false;
+        const fuel = fuelOf(car);
+        const year = Number(car.year) || 0;
+        const price = Number(car.priceLakh) || 0;
+        if (rule === "1") return fuel === "Petrol" && year >= 2024 && price >= 45 && price <= 55;
+        if (rule === "2") return fuel === "Electric" && year >= 2021 && price >= 30 && price <= 42;
+        if (rule === "3") return fuel === "Diesel" && year >= 2021 && price >= 30 && price <= 42;
+        return false;
       }
       const fits = (car) =>
         car.priceLakh >= state.minPrice &&
@@ -204,7 +233,8 @@
       function render() {
         const counts = {};
         for (const name of BRANDS) {
-          counts[name] = state.cars.filter((c) => (name === "All cars" || c.brand === name) && fits(c) && (!state.awd || c.awd)).length;
+          if (name === "My rules") counts[name] = state.cars.filter((c) => passesRule(c, state.rule)).length;
+          else counts[name] = state.cars.filter((c) => (name === "All cars" || c.brand === name) && fits(c) && (!state.awd || c.awd)).length;
         }
         document.getElementById("brands").innerHTML = BRANDS.map(
           (name) =>
@@ -215,31 +245,54 @@
           ([id, label]) => `<button class="chip${state.sort === id ? " on" : ""}" data-sort="${id}">${label}</button>`,
         ).join("");
 
-        const fuelCounts = { "All fuels": 0, Petrol: 0, Diesel: 0, Electric: 0 };
-        for (const car of state.cars) {
-          if (state.brand !== "All cars" && car.brand !== state.brand) continue;
-          if (car.priceLakh < state.minPrice || car.priceLakh > state.maxPrice || car.km > state.maxKm || car.year < state.minYear) continue;
-          if (state.awd && !car.awd) continue;
-          if (state.model !== "All" && car.model !== state.model) continue;
-          fuelCounts["All fuels"] += 1;
-          fuelCounts[fuelOf(car)] += 1;
-        }
-        document.getElementById("fuels").innerHTML = FUELS.map(
-          (name) => `<button class="chip${state.fuel === name ? " on" : ""}" data-fuel="${name}">${name} ${fuelCounts[name] || 0}</button>`,
-        ).join("");
+        const onRules = state.brand === "My rules";
+        const ruleCounts = { 1: 0, 2: 0, 3: 0 };
+        if (onRules) {
+          for (const car of state.cars) {
+            if (passesRule(car, "1")) ruleCounts[1] += 1;
+            if (passesRule(car, "2")) ruleCounts[2] += 1;
+            if (passesRule(car, "3")) ruleCounts[3] += 1;
+          }
+          document.getElementById("rules").innerHTML = RULES.map(
+            ([id, label]) => `<button class="chip${state.rule === id ? " on" : ""}" data-rule="${id}">${label} ${ruleCounts[id] || 0}</button>`,
+          ).join("");
+          document.getElementById("fuels").innerHTML = "";
+          document.getElementById("filters").innerHTML = "";
+        } else {
+          document.getElementById("rules").innerHTML = "";
+          const fuelCounts = { "All fuels": 0, Petrol: 0, Diesel: 0, Electric: 0 };
+          for (const car of state.cars) {
+            if (state.brand !== "All cars" && car.brand !== state.brand) continue;
+            if (car.priceLakh < state.minPrice || car.priceLakh > state.maxPrice || car.km > state.maxKm || car.year < state.minYear) continue;
+            if (state.awd && !car.awd) continue;
+            if (state.model !== "All" && car.model !== state.model) continue;
+            fuelCounts["All fuels"] += 1;
+            fuelCounts[fuelOf(car)] += 1;
+          }
+          document.getElementById("fuels").innerHTML = FUELS.map(
+            (name) => `<button class="chip${state.fuel === name ? " on" : ""}" data-fuel="${name}">${name} ${fuelCounts[name] || 0}</button>`,
+          ).join("");
 
-        const models = ["All", ...new Set(state.cars.filter((c) => state.brand === "All cars" || c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
-          a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b),
-        );
-        if (!models.includes(state.model)) state.model = "All";
-        document.getElementById("filters").innerHTML =
-          `<button class="chip solid${state.awd ? " on" : ""}" data-awd="1">All-wheel drive</button>` +
-          models
-            .map((name) => `<button class="chip solid${state.model === name ? " on" : ""}" data-model="${name}">${name}</button>`)
-            .join("");
+          const models = ["All", ...new Set(state.cars.filter((c) => state.brand === "All cars" || c.brand === state.brand).map((c) => c.model))].sort((a, b) =>
+            a === "All" ? -1 : b === "All" ? 1 : a.localeCompare(b),
+          );
+          if (!models.includes(state.model)) state.model = "All";
+          document.getElementById("filters").innerHTML =
+            `<button class="chip solid${state.awd ? " on" : ""}" data-awd="1">All-wheel drive</button>` +
+            models
+              .map((name) => `<button class="chip solid${state.model === name ? " on" : ""}" data-model="${name}">${name}</button>`)
+              .join("");
+        }
 
         const rows = state.cars
-          .filter((car) => (state.brand === "All cars" || car.brand === state.brand) && (state.model === "All" || car.model === state.model) && fits(car) && (!state.awd || car.awd))
+          .filter((car) =>
+            onRules
+              ? passesRule(car, state.rule)
+              : (state.brand === "All cars" || car.brand === state.brand) &&
+                (state.model === "All" || car.model === state.model) &&
+                fits(car) &&
+                (!state.awd || car.awd),
+          )
           .sort((a, b) => {
             if (state.sort === "price-high") return b.priceLakh - a.priceLakh;
             if (state.sort === "km-high") return b.km - a.km;
@@ -248,7 +301,9 @@
             return b.score - a.score;
           });
 
-        document.getElementById("count").textContent = `${rows.length} ${state.brand === "All cars" ? "" : state.brand + " "}${rows.length === 1 ? "car" : "cars"} between ${money(state.minPrice)} and ${money(state.maxPrice)}.`;
+        document.getElementById("count").textContent = onRules
+          ? `${rows.length} ${rows.length === 1 ? "car" : "cars"} in Rule ${state.rule}. ${RULE_TEXT[state.rule]}`
+          : `${rows.length} ${state.brand === "All cars" ? "" : state.brand + " "}${rows.length === 1 ? "car" : "cars"} between ${money(state.minPrice)} and ${money(state.maxPrice)}.`;
         document.getElementById("kmLabel").textContent = `up to ${kmText(state.maxKm)}`;
         document.getElementById("yearLabel").textContent = `from ${state.minYear}`;
         paintPrice();
@@ -287,7 +342,7 @@
             </article></li>`,
               )
               .join("")}</ul>`
-          : `<div class="empty"><h2>Nothing in this range</h2><p class="meta">Drag the handles wider, or wait. New cars appear here on their own.</p></div>`;
+          : `<div class="empty"><h2>Nothing in this range</h2><p class="meta">${onRules ? "No saved car passes this rule yet." : "Drag the handles wider, or wait. New cars appear here on their own."}</p></div>`;
       }
 
       document.body.addEventListener("click", (event) => {
@@ -296,6 +351,7 @@
         const model = event.target.closest("[data-model]");
         const awd = event.target.closest("[data-awd]");
         const fuel = event.target.closest("[data-fuel]");
+        const rule = event.target.closest("[data-rule]");
         if (brand) {
           state.brand = brand.dataset.brand;
           state.model = "All";
@@ -303,6 +359,7 @@
         else if (model) state.model = model.dataset.model;
         else if (awd) state.awd = !state.awd;
         else if (fuel) state.fuel = fuel.dataset.fuel;
+        else if (rule) state.rule = rule.dataset.rule;
         else return;
         render();
       });
