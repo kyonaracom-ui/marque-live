@@ -309,16 +309,30 @@
           /* fall back to the branch tip */
         }
         try {
-          const [listRes, statusRes] = await Promise.all([
+          const [listRes, statusRes, homeRes] = await Promise.all([
             fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/${sha}/listings.json`, { cache: "no-store" }),
             fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/${sha}/scrape-status.json`, { cache: "no-store" }),
+            fetch(`https://raw.githubusercontent.com/kyonaracom-ui/marque-live/${sha}/home-cars.json`, { cache: "no-store" }),
           ]);
           if (!listRes.ok) {
             document.getElementById("status").textContent = "Refresh failed. Trying again.";
             return;
           }
           const list = await listRes.json();
-          state.cars = Array.isArray(list.cars) ? list.cars : [];
+          const cars = Array.isArray(list.cars) ? list.cars : [];
+          if (homeRes.ok) {
+            const home = await homeRes.json();
+            const have = new Set(cars.map((car) => `${car.brand}|${car.year}|${car.km}|${car.priceLakh}`));
+            for (const car of home.cars || []) {
+              const model = /electric/i.test(`${car.title} ${car.model}`) ? car.model : String(car.model || "").replace(" Electric", "");
+              const row = { ...car, model, source: car.source || "Home" };
+              const key = `${row.brand}|${row.year}|${row.km}|${row.priceLakh}`;
+              if (have.has(key)) continue;
+              have.add(key);
+              cars.push(row);
+            }
+          }
+          state.cars = cars;
           if (statusRes.ok) state.status = await statusRes.json();
           render();
         } catch {
